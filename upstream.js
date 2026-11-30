@@ -16,6 +16,7 @@
 
 import { loadCredentials, electronPath, editionDomain } from './credentials.js';
 import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { dirname, join } from 'node:path';
 
 const GLOBAL_BASE = 'https://www.workbuddy.ai';
@@ -172,6 +173,13 @@ function chatHeaders(credential, identity = resolveChatIdentity(credential.editi
     'X-IDE-Name': 'WorkBuddy',
     'X-IDE-Version': identity.clientVersion,
     'X-Product': 'SaaS',
+    // Upstream's international gateway rejects chat with 11128 unless this
+    // conversation/trace header family is present (presence only, values unused).
+    'X-Request-ID': randomUUID(),
+    'X-Conversation-ID': randomUUID(),
+    'X-Conversation-Request-ID': randomUUID(),
+    'X-Conversation-Message-ID': randomUUID(),
+    'X-Request-Trace-Id': randomUUID(),
     Authorization: `Bearer ${credential.accessToken}`,
   };
 }
